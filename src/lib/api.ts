@@ -5,20 +5,15 @@
  * Production: tunnel/public URL
  */
 
-// Untuk akses publik, gunakan tunnel URL
+// Untuk akses publik, gunakan URL API yang di-deploy
 // Untuk development lokal, gunakan localhost
-const DEV_API = "http://localhost:4000";
-const PROD_API = "https://afraid-badger-74.loca.lt";
+const DEV_API = import.meta.env.VITE_API_URL || "http://localhost:4000";
+const PROD_API = import.meta.env.VITE_API_URL || "http://localhost:4000";
 
 function getBaseUrl(): string {
-  // Di browser, cek hostname
-  if (typeof window !== "undefined") {
-    // Jika diakses lewat tunnel atau domain publik
-    if (window.location.hostname !== "localhost" && window.location.hostname !== "127.0.0.1") {
-      return PROD_API;
-    }
-  }
-  return DEV_API;
+  return typeof window !== "undefined" && window.location.hostname !== "localhost" && window.location.hostname !== "127.0.0.1"
+    ? PROD_API
+    : DEV_API;
 }
 
 export const API_BASE_URL = getBaseUrl();

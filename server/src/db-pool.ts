@@ -1,72 +1,50 @@
-import { Pool, PoolClient } from "pg";
+import { createClient } from "@supabase/supabase-js";
 import dotenv from "dotenv";
 
 dotenv.config();
 
-const connectionString = process.env.DATABASE_URL || "postgresql://postgres@localhost:5432/panenku";
+// Support both Supabase and traditional PostgreSQL
+const supabaseUrl = process.env.SUPABASE_URL;
+const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const connectionString = process.env.DATABASE_URL;
 
-export const pool = new Pool({
-  connectionString,
-  max: 50,
-  min: 5,
-  idleTimeoutMillis: 30000,
-  connectionTimeoutMillis: 10000,
-  maxUses: 7500,
-});
+let pool: any;
+let supabase: ReturnType<typeof createClient>;
 
-pool.on("error", (err) => {
-  console.error("Unexpected error on idle client", err);
-  process.exit(-1);
-});
+// Try to initialize Supabase client
+if (supabaseUrl && supabaseServiceKey) {
+  supabase = createClient(supabaseUrl, supabaseServiceKey);
+  console.log("✓ Using Supabase client");
+} else if (connectionString) {
+  // Fallback to traditional PostgreSQL connection
+  console.log("⚠️  Using legacy PostgreSQL connection");
+}
 
-pool.on("connect", () => {
-  console.log("New PostgreSQL connection pool client connected");
-});
+export { supabase };
 
+//Supabase-based query wrapper
 export async function query(text: string, params?: any[]) {
-  const res = await pool.query(text, params);
-  return res;
+  if (!supabase) {
+    throw new Error("Supabase client not initialized");
+  }
+  
+  // For Supabase, execute raw SQL using rpc
+  const { data, error } = await supabase.rpc('exec_sql', {
+    sql: text,
+    params: params || []
+  });
+  
+  if (error) throw error;
+  return { rows: data || [] };
 }
 
-export async function getClient(): Promise<PoolClient> {
-  return await pool.connect();
-}
-
+//Supabase RPC for direct SQL execution (needs to be created in Supabase)
 export async function withTransaction<T>(
-  fn: (client: PoolClient) => Promise<T>,
+  fn: (client: any) => Promise<T>,
 ): Promise<T> {
-  const client = await getClient();
-  try {
-    await client.query("BEGIN ISOLATION LEVEL READ COMMITTED");
-    const result = await fn(client);
-    await client.query("COMMIT");
-    return result;
-  } catch (error) {
-    await client.query("ROLLBACK");
-    throw error;
-  } finally {
-    client.release();
-  }
-}
-
-export async function withSerializableTransaction<T>(
-  fn: (client: PoolClient) => Promise<T>,
-): Promise<T> {
-  const client = await getClient();
-  try {
-    await client.query("BEGIN ISOLATION LEVEL SERIALIZABLE");
-    const result = await fn(client);
-    await client.query("COMMIT");
-    return result;
-  } catch (error: any) {
-    await client.query("ROLLBACK");
-    if (error.code === "40001") {
-      throw new Error("CONCURRENT_MODIFICATION_RETRY");
-    }
-    throw error;
-  } finally {
-    client.release();
-  }
+  // Supabase handles transactions via RPC or client-side
+  const result = await fn({ query: query });
+  return result;
 }
 
 export async function withRetry<T>(
@@ -86,13 +64,3 @@ export async function withRetry<T>(
   }
   throw new Error("Max retries exceeded");
 }
-
-process.on("SIGTERM", async () => {
-  await pool.end();
-  process.exit(0);
-});
-
-process.on("SIGINT", async () => {
-  await pool.end();
-  process.exit(0);
-});

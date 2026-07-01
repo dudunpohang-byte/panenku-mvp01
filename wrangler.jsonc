@@ -1,8 +1,0 @@
-{
-  "$schema": "node_modules/wrangler/config-schema.json",
-  "pages": {
-    "output": "dist/pages"
-  },
-  "vars": {},
-  "rules": []
-}
