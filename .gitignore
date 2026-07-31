@@ -20,6 +20,11 @@ dist-ssr
 .wrangler/
 .dev.vars
 
+# Firebase caches and build outputs
+.firebase/
+server/build/
+dist/server/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

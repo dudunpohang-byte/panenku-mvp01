@@ -254,6 +254,8 @@ export function verifyAdminPassword(password: string): boolean {
   return password === ADMIN_PASSWORD;
 }
 
+export type AdminLogStatus = "success" | "failed" | "cancelled";
+
 export interface AdminLog {
   id: string;
   timestampUtc: string;
@@ -261,7 +263,7 @@ export interface AdminLog {
   adminName: string;
   action: string;
   target: string;
-  status: "success" | "failed" | "cancelled";
+  status: AdminLogStatus;
   detail?: string;
 }
 

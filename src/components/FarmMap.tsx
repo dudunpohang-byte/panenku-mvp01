@@ -51,7 +51,7 @@ export function FarmMap({ cityId, farmName, farmLocation, className = "" }: Farm
         <MapPin className="h-8 w-8 shrink-0 text-primary" />
         <div>
           <p className="font-semibold">{farmName || "Lokasi Petani"}</p>
-          <p className="text-sm text-muted-foreground">{farmLocation || city || "Indonesia"}</p>
+          <p className="text-sm text-muted-foreground">{farmLocation || city?.name || "Indonesia"}</p>
         </div>
       </div>
     );
@@ -71,7 +71,7 @@ export function FarmMap({ cityId, farmName, farmLocation, className = "" }: Farm
         
         <MapPin className="h-12 w-12 text-primary mb-2 relative z-10" />
         <p className="font-bold text-lg relative z-10">{farmName || "Lokasi Petani"}</p>
-        <p className="text-sm text-muted-foreground relative z-10">{farmLocation || city}</p>
+        <p className="text-sm text-muted-foreground relative z-10">{farmLocation || city?.name}</p>
         
         <div className="mt-3 flex gap-2 relative z-10">
           <a
@@ -98,7 +98,7 @@ export function FarmMap({ cityId, farmName, farmLocation, className = "" }: Farm
       {/* Coordinates badge */}
       <div className="flex items-center justify-between bg-card px-4 py-2 text-xs text-muted-foreground">
         <span>{coords.lat.toFixed(4)}, {coords.lng.toFixed(4)}</span>
-        <span className="font-mono">{city || cityId}</span>
+        <span className="font-mono">{city?.name || cityId}</span>
       </div>
     </div>
   );

@@ -19,6 +19,7 @@ const STATUS_COLORS: Record<OrderStatus, string> = {
   disiapkan: "bg-yellow-100 text-yellow-700",
   dikirim: "bg-indigo-100 text-indigo-700",
   selesai: "bg-success/15 text-success",
+  dibatalkan: "bg-red-100 text-red-700",
 };
 
 const STATUS_FLOW: OrderStatus[] = [
@@ -34,6 +35,7 @@ const STATUS_SHORT: Record<OrderStatus, string> = {
   disiapkan: "Disiapkan",
   dikirim: "Dikirim",
   selesai: "Tiba",
+  dibatalkan: "Batal",
 };
 
 function StatusTimeline({ status }: { status: OrderStatus }) {
@@ -216,6 +218,7 @@ function FarmerActions({ status, onNext }: { status: OrderStatus; onNext: (s: Or
     disiapkan: "dikirim",
     dikirim: "selesai",
     selesai: null,
+    dibatalkan: null,
   };
   const next = flow[status];
   if (!next) return null;
@@ -225,6 +228,7 @@ function FarmerActions({ status, onNext }: { status: OrderStatus; onNext: (s: Or
     disiapkan: "Kirim Pesanan",
     dikirim: "Tandai Selesai",
     selesai: "",
+    dibatalkan: "",
   };
   return (
     <button

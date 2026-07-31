@@ -1,4 +1,4 @@
- tracking/**
+/**
  * SVG Logo Asli untuk E-Wallet & Bank Indonesia
  * Sumber: Official brand guidelines masing-masing
  */

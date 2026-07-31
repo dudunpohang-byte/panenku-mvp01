@@ -89,7 +89,8 @@ function ChatListPage() {
               return (
                 <Link
                   key={room.id}
-                  to={`/chat/${room.id}`}
+                  to="/chat/$roomId"
+                  params={{ roomId: room.id }}
                   className="flex items-center gap-3 rounded-2xl bg-card p-4 shadow-card active:bg-primary-soft transition-colors"
                 >
                   <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-primary-soft text-2xl">

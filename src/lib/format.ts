@@ -77,6 +77,7 @@ export const ORDER_STATUS_LABEL: Record<string, string> = {
   disiapkan: "Disiapkan",
   dikirim: "Dikirim",
   selesai: "Selesai",
+  dibatalkan: "Dibatalkan",
 };
 
 // Ubah satuan ke bahasa Indonesia lisan untuk voice over
